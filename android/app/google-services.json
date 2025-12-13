@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "793065345712",
+    "project_id": "reddecuidado-9b602",
+    "storage_bucket": "reddecuidado-9b602.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:793065345712:android:4ba779f369586b968a6175",
+        "android_client_info": {
+          "package_name": "com.reddecuidado.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD8vZq-z_DuVdXsYzfmJVqw9mBGXesWTY4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
