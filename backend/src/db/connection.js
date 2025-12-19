@@ -1,14 +1,24 @@
 import pkg from "pg";
 const { Pool } = pkg;
 
-const pool = new Pool({
-  user: process.env.DB_USER || "william",
-  host: process.env.DB_HOST || "localhost",
-  database: process.env.DB_NAME || "red_de_cuidado",
-  password: process.env.DB_PASS || "12345",
-  port: Number(process.env.DB_PORT) || 5432,
+
+console.log("DB CONFIG:", {
+  user: process.env.DB_USER,
+  password: process.env.DB_PASSWORD,
+  host: process.env.DB_HOST,
+  database: process.env.DB_NAME,
+  port: process.env.DB_PORT,
 });
 
-// Export named and default so any import style works
+
+
+const pool = new Pool({
+  user: process.env.DB_USER,
+  host: process.env.DB_HOST,
+  database: process.env.DB_NAME,
+  password: process.env.DB_PASSWORD,
+  port: Number(process.env.DB_PORT),
+});
+
 export { pool };
 export default pool;

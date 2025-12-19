@@ -1,19 +1,31 @@
 import express from "express";
 import {
-    getAlerts,
-    createAlert,
-    updateAlert,
-    deleteAlert,
+  getAlerts,
+  createAlert,
+  updateAlert,
+  deleteAlert,
+  attendAlert,
+  resolveAlert,
 } from "../controllers/alertsController.js";
+
+import { requireAuth } from "../middleware/authMiddleware.js";
 
 const router = express.Router();
 
-router.get("/", getAlerts);
+// Obtener alertas (usuario autenticado)
+router.get("/", requireAuth, getAlerts);
 
-router.post("/", createAlert);
+// Crear alerta (adulto mayor autenticado)
+router.post("/", requireAuth, createAlert);
 
-router.put("/:id", updateAlert);
+// Actualizar alerta
+router.put("/:id", requireAuth, updateAlert);
 
-router.delete("/:id", deleteAlert);
+// Eliminar alerta
+router.delete("/:id", requireAuth, deleteAlert);
+
+router.put("/:id/attend", requireAuth, attendAlert);
+
+router.put("/:id/resolve", requireAuth, resolveAlert);
 
 export default router;

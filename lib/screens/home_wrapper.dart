@@ -38,7 +38,7 @@ class _HomeWrapperState extends State<HomeWrapper> {
 
     final savedRole = prefs.getString("role");
     final savedName = prefs.getString("name");
-    final savedUserId = int.tryParse(prefs.getString("userId") ?? '0');
+    final savedUserId = prefs.getInt("userId");
 
     setState(() {
       role = savedRole;

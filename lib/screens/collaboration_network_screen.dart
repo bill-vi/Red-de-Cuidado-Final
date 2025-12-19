@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
 import 'collaboration_requests_screen.dart';
 import '../services/relations_service.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 class CollaborationNetworkScreen extends StatefulWidget {
   const CollaborationNetworkScreen({super.key});
@@ -24,48 +25,65 @@ class _CollaborationNetworkScreenState
   }
 
   Future<void> _loadUserId() async {
-    final prefs = await SharedPreferences.getInstance();
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final userId = prefs.getInt('userId');
 
-    // Obtenemos userId de SharedPreferences (int)
-    final userId = prefs.getInt('userId');
-    if (userId == null) {
+      if (userId == null) {
+        if (!mounted) return;
+        Navigator.pushReplacementNamed(context, '/login');
+        return;
+      }
+
+      debugPrint('Current userId: $userId');
+
+      setState(() {
+        _userId = userId;
+      });
+
+      await loadMembers();
+    } catch (e) {
+      debugPrint('Error cargando userId: $e');
       if (!mounted) return;
       Navigator.pushReplacementNamed(context, '/login');
-      return;
     }
-
-    debugPrint('Current userId: $userId');
-
-    setState(() {
-      _userId = userId;
-    });
-
-    await loadMembers();
   }
 
   Future<void> loadMembers() async {
     if (_userId == null) return;
 
-    setState(() => loading = true);
+    setState(() {
+      loading = true;
+    });
+
     try {
-      // Llamada al servicio para traer adultos mayores relacionados con el voluntario
-      final data = await RelationsService.getRelationsBySupporter(_userId!);
+      final List<dynamic> data =
+          await RelationsService.getRelationsBySupporter(_userId!);
 
-      debugPrint('Todas las relaciones desde el servicio: $data');
+      debugPrint('Relaciones recibidas: $data');
 
-      // Filtramos solo relaciones aceptadas
-      final accepted = data.where((e) => e["status"] == "accepted").toList();
+      final List<dynamic> accepted =
+          data.where((e) => e["status"] == "accepted").toList();
 
       setState(() {
         miembros = accepted;
         loading = false;
       });
 
-      debugPrint('Miembros filtrados: $miembros');
+      debugPrint('Miembros aceptados: $miembros');
     } catch (e) {
-      setState(() => loading = false);
+      debugPrint('Error cargando miembros: $e');
+
+      setState(() {
+        miembros = [];
+        loading = false;
+      });
+
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text("Error cargando miembros: $e")),
+        const SnackBar(
+          content: Text('No tienes adultos mayores en tu red todavía'),
+        ),
       );
     }
   }
@@ -74,27 +92,31 @@ class _CollaborationNetworkScreenState
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text("Red de Colaboración"),
+        title: const Text('Red de Colaboración'),
         backgroundColor: const Color(0xFF47B24B),
       ),
       floatingActionButton: FloatingActionButton.extended(
+        backgroundColor: const Color(0xFF47B24B),
+        icon: const Icon(Icons.mail),
+        label: const Text('Ver solicitudes'),
         onPressed: () {
           Navigator.push(
             context,
             MaterialPageRoute(
-              builder: (context) => const CollaborationRequestsScreen(),
+              builder: (_) => const CollaborationRequestsScreen(),
             ),
-          ).then((_) => loadMembers()); // recargar cuando se vuelva
+          ).then((_) => loadMembers());
         },
-        label: const Text("Ver solicitudes"),
-        icon: const Icon(Icons.mail),
-        backgroundColor: const Color(0xFF47B24B),
       ),
       body: loading
           ? const Center(child: CircularProgressIndicator())
           : miembros.isEmpty
               ? const Center(
-                  child: Text("No tienes adultos mayores en tu red"))
+                  child: Text(
+                    'No tienes adultos mayores en tu red',
+                    style: TextStyle(fontSize: 16),
+                  ),
+                )
               : ListView.builder(
                   padding: const EdgeInsets.all(16),
                   itemCount: miembros.length,
@@ -107,8 +129,10 @@ class _CollaborationNetworkScreenState
                           backgroundColor: Colors.green,
                           child: Icon(Icons.person, color: Colors.white),
                         ),
-                        title: Text(m["elder_name"] ?? "Adulto Mayor"),
-                        subtitle: const Text("Rol: Adulto Mayor"),
+                        title: Text(
+                          m["elder_name"] ?? 'Adulto Mayor',
+                        ),
+                        subtitle: const Text('Rol: Adulto Mayor'),
                       ),
                     );
                   },

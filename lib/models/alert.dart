@@ -1,45 +1,69 @@
 class Alert {
   final int id;
-  final int deviceId;
   final int userId;
   final String tipo;
+  final String mensaje;
   final String coordenadas;
-  final DateTime eventTime;
-  final String message;
+  final String fecha;
+  final String hora;
+
+  /// 🔹 Estado real desde backend: pending | in_progress | resolved
   final String status;
+
+  /// 🔹 ID del voluntario que atiende (opcional)
+  final int? attendedBy;
+
+  /// 🔹 Nombre del voluntario que atiende (opcional)
+  final String? attendedByName;
 
   Alert({
     required this.id,
-    required this.deviceId,
     required this.userId,
     required this.tipo,
+    required this.mensaje,
     required this.coordenadas,
-    required this.eventTime,
-    required this.message,
+    required this.fecha,
+    required this.hora,
     required this.status,
+    this.attendedBy,
+    this.attendedByName,
   });
 
   factory Alert.fromJson(Map<String, dynamic> json) {
+    final DateTime eventTime =
+        DateTime.tryParse(json['event_time'] ?? '') ?? DateTime.now();
+
+    String coords = '';
+    if (json['coordinates'] != null) {
+      coords = json['coordinates'].toString();
+    }
+
     return Alert(
-      id: json['id'],
-      deviceId: json['device_id'],
-      userId: json['user_id'],
-      tipo: json['alert_type'],
-      coordenadas: json['coordinates'],
-      eventTime: DateTime.parse(json['event_time']),
-      message: json['message'],
-      status: json['status'],
+      id: json['id'] ?? 0,
+      userId: json['user_id'] ?? 0,
+      tipo: json['alert_type'] ?? 'unknown',
+      mensaje: json['message'] ?? '',
+      coordenadas: coords,
+      fecha:
+          '${eventTime.day.toString().padLeft(2, '0')}/'
+          '${eventTime.month.toString().padLeft(2, '0')}/'
+          '${eventTime.year}',
+      hora:
+          '${eventTime.hour.toString().padLeft(2, '0')}:'
+          '${eventTime.minute.toString().padLeft(2, '0')}',
+      status: json['status'] ?? 'pending',
+      attendedBy: json['attended_by'],
+      attendedByName: json['attended_by_name'],
     );
   }
 
-  // Para que tu UI funcione:
-  String get nombre => message; // Puedes cambiarlo por el nombre del usuario más adelante
+  /// ===========================
+  /// 🔹 Getters útiles para UI
+  /// ===========================
 
-  String get fecha =>
-      '${eventTime.day}/${eventTime.month}/${eventTime.year}';
+  bool get pendiente => status == 'pending';
 
-  String get hora =>
-      '${eventTime.hour.toString().padLeft(2, '0')}:${eventTime.minute.toString().padLeft(2, '0')}';
+  bool get enProceso => status == 'in_progress';
 
   bool get atendida => status == 'resolved';
 }

@@ -1,5 +1,5 @@
 import 'dart:convert';
-import 'dart:developer'; // <-- para log
+import 'dart:developer';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
@@ -8,6 +8,7 @@ import '../screens/home_elder_screen.dart';
 import '../screens/home_main_screen.dart';
 import '../screens/register_screen.dart';
 import '../screens/recover_email_screen.dart';
+import '../services/notifications_service.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -77,7 +78,10 @@ class _LoginScreenState extends State<LoginScreen> {
         final int userId = int.tryParse(user["id"].toString()) ?? 1;
         await prefs.setInt("userId", userId);
 
-        // ⚡ DEBUG: imprimir todos los SharedPreferences
+        // 🔔 ENVIAR TOKEN FCM AL BACKEND
+        await NotificationsService.sendTokenToBackend(userId);
+
+        // ⚡ DEBUG
         await _printSharedPreferences();
 
         final role = user["role"]?.toString().toLowerCase() ?? '';
@@ -184,13 +188,13 @@ class _LoginScreenState extends State<LoginScreen> {
                     onPressed: isLoading ? null : _login,
                     child: isLoading
                         ? const CircularProgressIndicator(
-                            valueColor: AlwaysStoppedAnimation<Color>(
-                              Colors.white,
-                            ),
+                            valueColor:
+                                AlwaysStoppedAnimation<Color>(Colors.white),
                           )
                         : const Text(
                             'Iniciar Sesión',
-                            style: TextStyle(fontSize: 18, color: Colors.white),
+                            style:
+                                TextStyle(fontSize: 18, color: Colors.white),
                           ),
                   ),
                 ),
@@ -199,7 +203,8 @@ class _LoginScreenState extends State<LoginScreen> {
                     padding: const EdgeInsets.only(top: 15),
                     child: Text(
                       errorText!,
-                      style: const TextStyle(color: Colors.red, fontSize: 16),
+                      style:
+                          const TextStyle(color: Colors.red, fontSize: 16),
                     ),
                   ),
                 const SizedBox(height: 30),
@@ -210,7 +215,8 @@ class _LoginScreenState extends State<LoginScreen> {
                         Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (context) => const RegisterScreen(),
+                            builder: (context) =>
+                                const RegisterScreen(),
                           ),
                         );
                       },

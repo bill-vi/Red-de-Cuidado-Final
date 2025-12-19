@@ -126,7 +126,10 @@ class NotificationsService {
     final token = await getToken();
     if (token == null) return;
 
-    final url = Uri.parse("http://10.0.2.2:3000/users/fcm-token");
+  final url = Uri.parse(
+    "http://10.0.2.2:3000/api/users/fcm-token",
+  );
+
 
     await http.post(
       url,

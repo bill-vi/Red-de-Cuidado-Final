@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
+
 import '../widgets/custom_app_bar.dart';
 import 'support_network_screen.dart';
 import './login_screen.dart';
-import '../services/alerts_service.dart'; // <-- nuevo servicio
+
+import '../services/alerts_service.dart';
+import '../services/location_service.dart';
 
 class HomeElderScreen extends StatefulWidget {
   final String nombre;
@@ -26,11 +29,11 @@ class _HomeElderScreenState extends State<HomeElderScreen> {
       case 'Caída o accidente':
         return 'fall';
       case 'Necesito asistencia':
-        return 'assistance';
+        return 'social';
       case 'Contactar familiar':
-        return 'contact';
+        return 'social';
       default:
-        return 'assistance';
+        return 'other';
     }
   }
 
@@ -65,10 +68,30 @@ class _HomeElderScreenState extends State<HomeElderScreen> {
                 crossAxisSpacing: 16,
                 mainAxisSpacing: 16,
                 children: [
-                  _alertButton(context, red, Icons.emergency, 'Emergencia médica'),
-                  _alertButton(context, orange, Icons.warning, 'Caída o accidente'),
-                  _alertButton(context, blue, Icons.local_police, 'Necesito asistencia'),
-                  _alertButton(context, mainGreen, Icons.call, 'Contactar familiar'),
+                  _alertButton(
+                    context,
+                    red,
+                    Icons.emergency,
+                    'Emergencia médica',
+                  ),
+                  _alertButton(
+                    context,
+                    orange,
+                    Icons.warning,
+                    'Caída o accidente',
+                  ),
+                  _alertButton(
+                    context,
+                    blue,
+                    Icons.local_police,
+                    'Necesito asistencia',
+                  ),
+                  _alertButton(
+                    context,
+                    mainGreen,
+                    Icons.call,
+                    'Contactar familiar',
+                  ),
                 ],
               ),
             ),
@@ -105,20 +128,42 @@ class _HomeElderScreenState extends State<HomeElderScreen> {
               children: [
                 const Icon(Icons.account_circle, color: Colors.white, size: 64),
                 const SizedBox(height: 10),
-                Text(widget.nombre, style: const TextStyle(color: Colors.white, fontSize: 20)),
-                const Text('Adulto Mayor', style: TextStyle(color: Colors.white70)),
+                Text(
+                  widget.nombre,
+                  style: const TextStyle(color: Colors.white, fontSize: 20),
+                ),
+                const Text(
+                  'Adulto Mayor',
+                  style: TextStyle(color: Colors.white70),
+                ),
               ],
             ),
           ),
-          ListTile(leading: const Icon(Icons.home), title: const Text('Inicio'), onTap: () => Navigator.pop(context)),
-          ListTile(leading: const Icon(Icons.history), title: const Text('Historial de alertas'), onTap: () {}),
-          ListTile(leading: const Icon(Icons.settings), title: const Text('Configuración'), onTap: () {}),
+          ListTile(
+            leading: const Icon(Icons.home),
+            title: const Text('Inicio'),
+            onTap: () => Navigator.pop(context),
+          ),
+          ListTile(
+            leading: const Icon(Icons.history),
+            title: const Text('Historial de alertas'),
+            onTap: () {},
+          ),
+          ListTile(
+            leading: const Icon(Icons.settings),
+            title: const Text('Configuración'),
+            onTap: () {},
+          ),
           ListTile(
             leading: const Icon(Icons.logout),
             title: const Text('Cerrar sesión'),
             onTap: () {
               Navigator.pop(context);
-              Navigator.pushNamedAndRemoveUntil(context, '/login', (route) => false);
+              Navigator.pushNamedAndRemoveUntil(
+                context,
+                '/login',
+                (route) => false,
+              );
             },
           ),
         ],
@@ -126,7 +171,12 @@ class _HomeElderScreenState extends State<HomeElderScreen> {
     );
   }
 
-  Widget _alertButton(BuildContext context, Color color, IconData icon, String label) {
+  Widget _alertButton(
+    BuildContext context,
+    Color color,
+    IconData icon,
+    String label,
+  ) {
     return ElevatedButton(
       style: ElevatedButton.styleFrom(
         backgroundColor: color,
@@ -139,7 +189,11 @@ class _HomeElderScreenState extends State<HomeElderScreen> {
         children: [
           Icon(icon, size: 55, color: Colors.white),
           const SizedBox(height: 12),
-          Text(label, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 17)),
+          Text(
+            label,
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: Colors.white, fontSize: 17),
+          ),
         ],
       ),
     );
@@ -150,16 +204,24 @@ class _HomeElderScreenState extends State<HomeElderScreen> {
       width: double.infinity,
       child: ElevatedButton.icon(
         icon: const Icon(Icons.group, color: Colors.white, size: 26),
-        label: const Text("Mi red de apoyo", style: TextStyle(color: Colors.white, fontSize: 18)),
+        label: const Text(
+          "Mi red de apoyo",
+          style: TextStyle(color: Colors.white, fontSize: 18),
+        ),
         style: ElevatedButton.styleFrom(
           backgroundColor: mainGreen,
           padding: const EdgeInsets.symmetric(vertical: 14),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
         ),
         onPressed: () {
           Navigator.push(
             context,
-            MaterialPageRoute(builder: (context) => SupportNetworkScreen(elderId: widget.elderId)),
+            MaterialPageRoute(
+              builder: (context) =>
+                  SupportNetworkScreen(elderId: widget.elderId),
+            ),
           );
         },
       ),
@@ -171,16 +233,29 @@ class _HomeElderScreenState extends State<HomeElderScreen> {
       context: context,
       builder: (ctx) {
         return AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-          title: const Text('Confirmar alerta', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+          ),
+          title: const Text(
+            'Confirmar alerta',
+            style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+          ),
           content: Padding(
             padding: const EdgeInsets.only(top: 12, bottom: 8),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.warning_amber_rounded, size: 60, color: Colors.orange),
+                const Icon(
+                  Icons.warning_amber_rounded,
+                  size: 60,
+                  color: Colors.orange,
+                ),
                 const SizedBox(height: 16),
-                Text('¿Deseas enviar la alerta de "$tipo"?', textAlign: TextAlign.center, style: const TextStyle(fontSize: 18)),
+                Text(
+                  '¿Deseas enviar la alerta de "$tipo"?',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(fontSize: 18),
+                ),
               ],
             ),
           ),
@@ -191,18 +266,28 @@ class _HomeElderScreenState extends State<HomeElderScreen> {
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.grey.shade400,
                 minimumSize: const Size(110, 50),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
               ),
-              child: const Text('No', style: TextStyle(fontSize: 18, color: Colors.black)),
+              child: const Text(
+                'No',
+                style: TextStyle(fontSize: 18, color: Colors.black),
+              ),
               onPressed: () => Navigator.pop(ctx),
             ),
             ElevatedButton(
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.red,
                 minimumSize: const Size(110, 50),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
               ),
-              child: const Text('Sí', style: TextStyle(fontSize: 18, color: Colors.white)),
+              child: const Text(
+                'Sí',
+                style: TextStyle(fontSize: 18, color: Colors.white),
+              ),
               onPressed: () {
                 Navigator.pop(ctx);
                 _sendAlert(context, tipo);
@@ -216,7 +301,6 @@ class _HomeElderScreenState extends State<HomeElderScreen> {
 
   Future<void> _sendAlert(BuildContext context, String tipo) async {
     final tipoMapped = _mapAlertType(tipo);
-
     // Mostrar loading
     showDialog(
       context: context,
@@ -230,17 +314,22 @@ class _HomeElderScreenState extends State<HomeElderScreen> {
             children: const [
               CircularProgressIndicator(),
               SizedBox(height: 20),
-              Text('Enviando alerta...', style: TextStyle(fontSize: 18))
+              Text('Enviando alerta...', style: TextStyle(fontSize: 18)),
             ],
           ),
         ),
       ),
     );
 
+    // 📍 1️⃣ Obtener ubicación
+    final position = await LocationService.getCurrentLocation();
+
     final success = await AlertService.sendAlert(
-      elderId: widget.elderId,
       alertType: tipoMapped,
       message: tipo,
+      latitude: position?.latitude,
+      longitude: position?.longitude,
+      accuracy: position?.accuracy,
     );
 
     if (!mounted) return;
@@ -261,7 +350,11 @@ class _HomeElderScreenState extends State<HomeElderScreen> {
         title: const Icon(Icons.check_circle, color: Colors.green, size: 60),
         content: Padding(
           padding: const EdgeInsets.only(top: 8, bottom: 8),
-          child: Text('La alerta de "$tipo" ha sido enviada correctamente.', textAlign: TextAlign.center, style: const TextStyle(fontSize: 18)),
+          child: Text(
+            'La alerta de "$tipo" ha sido enviada correctamente.',
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 18),
+          ),
         ),
         actionsAlignment: MainAxisAlignment.center,
         actions: [
@@ -269,7 +362,9 @@ class _HomeElderScreenState extends State<HomeElderScreen> {
             style: ElevatedButton.styleFrom(
               backgroundColor: Colors.green,
               minimumSize: const Size(120, 50),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
             ),
             child: const Text('Aceptar', style: TextStyle(fontSize: 18)),
             onPressed: () => Navigator.pop(ctx),
@@ -287,7 +382,11 @@ class _HomeElderScreenState extends State<HomeElderScreen> {
         title: const Icon(Icons.error, color: Colors.red, size: 60),
         content: Padding(
           padding: const EdgeInsets.only(top: 8, bottom: 8),
-          child: Text(message, textAlign: TextAlign.center, style: const TextStyle(fontSize: 18)),
+          child: Text(
+            message,
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 18),
+          ),
         ),
         actionsAlignment: MainAxisAlignment.center,
         actions: [
@@ -295,7 +394,9 @@ class _HomeElderScreenState extends State<HomeElderScreen> {
             style: ElevatedButton.styleFrom(
               backgroundColor: Colors.red,
               minimumSize: const Size(120, 50),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
             ),
             child: const Text('Aceptar', style: TextStyle(fontSize: 18)),
             onPressed: () => Navigator.pop(ctx),
